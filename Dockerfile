@@ -2,7 +2,7 @@ FROM node:20-slim AS base
 
 WORKDIR /snailycad
 
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates git && rm -rf /var/lib/apt/lists/*
 
 # Install pnpm globally and set config in one layer
 RUN npm install -g pnpm@9.0.4 && pnpm config set httpTimeout 1200000
@@ -32,10 +32,10 @@ FROM build AS client
 ENV NODE_ENV="production"
 WORKDIR /snailycad/apps/client
 RUN rm -rf /snailycad/apps/client/.next
-ARG NEXT_PUBLIC_PROD_ORIGIN
-ARG NEXT_PUBLIC_CLIENT_URL
-ENV NEXT_PUBLIC_PROD_ORIGIN=$NEXT_PUBLIC_PROD_ORIGIN
-ENV NEXT_PUBLIC_CLIENT_URL=$NEXT_PUBLIC_CLIENT_URL
+ENV NEXT_PUBLIC_PROD_ORIGIN="https://api.meldkamer.utnroblox.nl/v1"
+ENV NEXT_PUBLIC_CLIENT_URL="https://meldkamer.utnroblox.nl"
+ENV CORS_ORIGIN_URL="https://meldkamer.utnroblox.nl"
+ENV DOMAIN="utnroblox.nl"
 RUN pnpm create-images-domain
 RUN pnpm run build
 CMD ["pnpm", "start"]
