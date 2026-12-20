@@ -1,54 +1,66 @@
 services:
   postgres:
-    container_name: "snaily-cad-postgres"
-    image: postgres:latest
+    image: postgres:16
     environment:
-      POSTGRES_PORT: ${DB_PORT}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "${DB_PORT}:5432"
-    networks:
-      - cad_web
     volumes:
-      - ./.data:/var/lib/postgresql/data
+      - snaily-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
   api:
-    container_name: "snaily-cad-api"
     build:
       context: .
       dockerfile: ./Dockerfile
       target: api
-    ports:
-      - "${PORT_API}:${PORT_API}"
     expose:
-      - ${PORT_API}
-    depends_on:
-      - postgres
-    networks:
-      - cad_web
-    restart: always
+      - "8080"
+    environment:
+      PORT_API: "8080"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_TOKEN: ${ENCRYPTION_TOKEN}
+      CORS_ORIGIN_URL: https://meldkamer.utnroblox.nl
+      NEXT_PUBLIC_CLIENT_URL: https://meldkamer.utnroblox.nl
+      NEXT_PUBLIC_PROD_ORIGIN: https://api.meldkamer.utnroblox.nl/v1
+      DOMAIN: utnroblox.nl
+      SECURE_COOKIES_FOR_IFRAME: "false"
     volumes:
-      - ./apps/api/public:/snailycad/apps/api/public
+      - snaily-public:/snailycad/apps/api/public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: always
 
   client:
-    container_name: "snaily-cad-client"
     build:
       context: .
       dockerfile: ./Dockerfile
       target: client
-    ports:
-      - "${PORT_CLIENT}:${PORT_CLIENT}"
+      args:
+        NEXT_PUBLIC_PROD_ORIGIN: https://api.meldkamer.utnroblox.nl/v1
+        NEXT_PUBLIC_CLIENT_URL: https://meldkamer.utnroblox.nl
     expose:
-      - ${PORT_CLIENT}
+      - "3000"
+    environment:
+      PORT_CLIENT: "3000"
+      NEXT_PUBLIC_PROD_ORIGIN: https://api.meldkamer.utnroblox.nl/v1
+      NEXT_PUBLIC_CLIENT_URL: https://meldkamer.utnroblox.nl
+      DOMAIN: utnroblox.nl
     depends_on:
-      - postgres
-    networks:
-      - cad_web
+      - api
     restart: always
 
-networks:
-  cad_web:
-    external: true
+volumes:
+  snaily-db:
+  snaily-public:
