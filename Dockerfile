@@ -30,6 +30,10 @@ FROM build AS client
 ENV NODE_ENV="production"
 WORKDIR /snailycad/apps/client
 RUN rm -rf /snailycad/apps/client/.next
+ARG NEXT_PUBLIC_PROD_ORIGIN
+ARG NEXT_PUBLIC_CLIENT_URL
+ENV NEXT_PUBLIC_PROD_ORIGIN=$NEXT_PUBLIC_PROD_ORIGIN
+ENV NEXT_PUBLIC_CLIENT_URL=$NEXT_PUBLIC_CLIENT_URL
 RUN pnpm create-images-domain
 RUN pnpm run build
 CMD ["pnpm", "start"]
