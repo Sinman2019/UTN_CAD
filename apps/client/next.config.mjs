@@ -75,6 +75,8 @@ export default (phase, defaultConfig) => {
         },
         {
           tunnelRoute: "/api/monitoring-tunnel",
+          disableServerWebpackPlugin: true,
+          disableClientWebpackPlugin: true,
         },
       ),
   ];
