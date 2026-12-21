@@ -36,6 +36,8 @@ services:
       NEXT_PUBLIC_PROD_ORIGIN: https://api.meldkamer.utnroblox.nl/v1
       DOMAIN: utnroblox.nl
       SECURE_COOKIES_FOR_IFRAME: "false"
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
     volumes:
       - snaily-public:/snailycad/apps/api/public
     depends_on:
